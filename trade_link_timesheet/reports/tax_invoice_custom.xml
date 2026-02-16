@@ -1,0 +1,541 @@
+<odoo>
+    <data>
+        <record id="account.account_invoices" model="ir.actions.report">
+            <field name="name">Invoices</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">account.report_invoice_with_payments</field>
+            <field name="report_file">account.report_invoice_with_payments</field>
+            <field name="print_report_name">(object._get_report_base_filename())</field>
+            <field name="attachment"/>
+            <field name="binding_model_id" ref="model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="groups_id" eval="[(4, ref('account.group_account_invoice')),
+ (4, ref('account.group_account_readonly'))]"/>
+            <field name="paperformat_id" ref="trade_link_timesheet.paperformat_custom_invoice"/>
+        </record>
+
+        <template id="report_invoice_document_gcc_report_custom_inherit"
+                  inherit_id="l10n_gcc_invoice.arabic_english_invoice">
+            <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+                <t t-call="web.basic_layout">
+                    <!--                    <t t-call="web.html_container">-->
+                    <style>
+                        .header-row {
+                        <!--                        display: flex;-->
+                        align-items: center;
+                        justify-content: space-between;
+                        <!--                        position: relative;-->
+                        }
+
+                        .header-left {
+                        flex: 1;
+                        }
+
+                        .header-left img {
+                        width: 100px;
+                        }
+
+                        .header-center {
+                        left: 50%;
+                        top: -11px;
+                        transform: translateX(-50%);
+                        text-align: center;
+                        width: 100%;
+                        }
+
+                        .company-info {
+                        margin-top: -10px;
+                        font-size: 12px;
+                        }
+
+                        .qr-right {
+                        <!--                        position: absolute;-->
+                        top: 0;
+                        right: 0;
+                        }
+
+                        .invoice-meta {
+                        <!--                        display: flex;-->
+                        justify-content: space-between;
+                        border-top: 1px solid #ddd;
+                        padding-top: 20px;
+                        font-size: 14px;
+                        line-height: 24px;
+                        }
+
+                        .invoice-meta div {
+                        width: 100%;
+                        }
+
+                        .section {
+                        margin-top: 30px;
+                        }
+
+                        table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 20px;
+                        border: 1px solid #ccc;
+                        font-size: 14px;
+                        text-align: left;
+                        }
+
+                        th,
+                        td {
+                        border: 1px solid #ccc;
+                        padding: 10px;
+                        text-align: center;
+                        }
+
+                        .totals {
+                        text-align: right;
+                        margin-top: 20px;
+                        font-size: 14px;
+                        }
+
+                        .amount-words {
+                        margin-top: 20px;
+                        font-style: italic;
+                        text-align: right;
+                        font-size: 14px;
+                        }
+
+                        .signature-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 30px;
+                        border: 1px solid #ccc;
+                        }
+                        .signature-table td, .signature-table th {
+                        border: 1px solid #ccc;
+                        padding: 10px;
+                        }
+                        .signature-table th {
+                        background-color: #f0f0f0;
+                        text-align: center;
+                        }
+                        .footer {
+                        margin-top: 40px;
+                        text-align: center;
+                        font-size: 14px;
+                        border-top: 1px solid #ddd;
+                        padding-top: 15px;
+                        }
+                        .rtl {
+                        direction: rtl;
+                        }
+                    </style>
+                    <!--                    <div class="invoice-container">-->
+                    <div class="row col-12">
+                        <div class="col-2">
+                            <img t-if='o.company_id.logo'
+                                 t-att-src='image_data_uri(o.company_id.logo)'
+                                 style="padding: 0px; margin: 0px; height: 125px;"
+                                 alt='Logo'/>
+                        </div>
+                        <div class="col-8" style="text-align:center;">
+                            <h3 style="color: #d92127;">
+                                <t t-esc="o.company_id.name"/><br/>
+                                شركة انترناشيونال تريد لينكس للمقاولات
+                            </h3>
+                            <h3 style="font-size: 16px;">Saud Abdulaziz Ibn Fahad King
+                                الملك
+                                فهد ابن عبدالعزيز سعود - حي
+                                الراكة الجنوبية 7211
+                            </h3>
+                            <p class="company-info">
+                                <t t-esc="o.company_id.street"/>
+                                -
+                                <t t-esc="o.company_id.city"/>
+                                ,<t t-esc="o.company_id.state_id.name"/>,
+                                <t t-esc="o.company_id.country_id.name"/>
+                            </p>
+                            <p class="company-info">CR NO:
+                                <t t-esc="o.company_id.company_registry"/>
+                                | VAT:
+                                <t t-esc="o.company_id.vat"/>
+                            </p>
+                            <p class="company-info">
+                                <t t-esc="o.company_id.email"/>
+                                |
+                                <t t-esc="o.company_id.website"/>
+                            </p>
+                        </div>
+                        <div class="col-2" align="right">
+                            <div class="QR-Code">
+                                <t t-if="o.l10n_sa_qr_code_str">
+                                    <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(o.l10n_sa_qr_code_str), 150, 150)"
+                                         style="max-width: 120px; max-height: 120px;"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <!--                    </div>-->
+
+                    <div class="invoice-meta row mt-4 mb-2" id="informations">
+                        <div class="col-auto col-3 mw-100 mb-2 ">
+                            <t t-esc="o.partner_id.name"/>
+                            <br/>
+                            <t t-esc="o.partner_id.street"/>
+                            <br/>
+                            <t t-esc="o.partner_id.street2"/>
+                            <br/>
+                            <t t-esc="o.partner_id.city"/>,
+                            <t t-esc="o.partner_id.state_id.name"/>
+                            <br/>
+                            <t t-esc="o.partner_id.phone"/>
+                            <br/>
+                            <t t-esc="o.partner_id.country_id.name"/>
+                            <br/>
+                            VAT Number:
+                            <t t-esc="o.partner_id.vat"/>
+                        </div>
+                        <div class="rtl col-auto col-3 mw-100 mb-2 ">
+                            <strong>
+                                <t t-esc="o.partner_id.name_in_arabic"/>
+                            </strong>
+                            <br/>
+                            <t t-esc="o.partner_id.arabic_street"/>
+                            <br/>
+                            <t t-esc="o.partner_id.arabic_street2"/>
+                            <br/>
+                            <t t-esc="o.partner_id.arabic_city"/>,
+                            <t t-esc="o.partner_id.arabic_state"/>
+                            <br/>
+                            <t t-esc="o.partner_id.arabic_country"/>
+                            <br/>
+                            <t t-esc="o.partner_id.vat"/>
+                            :
+                            <strong>الرقم الضريبي</strong>
+                        </div>
+                    </div>
+
+                    <div class="invoice-meta row mt-10 mb-2" id="other_informations">
+
+                        <!--                    <div class="invoice-meta" style="margin-top: 10px;">-->
+                        <div class="col-auto col-3 mw-100 mb-2">
+                            <strong>Invoice No:</strong>
+                            <t t-esc="o.name"/>
+                            <br/>
+                            <strong>Invoice Date:</strong>
+                            <t t-esc="o.invoice_date"/>
+                            <br/>
+                            <strong>Due Date:</strong>
+                            <t t-esc="invoice_due_date"/>
+                        </div>
+                        <div class="rtl col-auto col-3 mw-100 mb-2">
+                            <strong>رقم الفاتورة:</strong>
+                            <t t-esc="o.name"/>
+                            <br/>
+                            <strong>تاريخ الفاتورة:</strong>
+                            <t t-esc="o.invoice_date"/>
+                            <br/>
+                            <strong>تاريخ الاستحقاق:</strong>
+                            <t t-esc="invoice_due_date"/>
+                        </div>
+                    </div>
+
+                    <t t-set="display_discount" t-value="any(l.discount for l in o.invoice_line_ids)"/>
+                    <t t-set="display_batch" t-value="any(l.batch_no for l in o.invoice_line_ids)"/>
+                    <t t-set="display_po_number" t-value="any(l.po_number for l in o.invoice_line_ids)"/>
+                    <table>
+                        <thead style="background-color: #f0f0f0;">
+                            <t t-set="colspan" t-value="6"/>
+
+                            <tr>
+                                <th>Description<br/>الوصف
+                                </th>
+                                <th name="th_batch" class="text-end" t-if="display_batch">
+                                    Batch Number
+                                    <br/>
+                                    رقم الدفعة
+
+                                </th>
+                                <th name="th_po_no" class="text-end" t-if="display_po_number">
+                                    PO Number
+                                    <br/>
+                                    رقم أمر الشراء
+                                </th>
+                                <th>Quantity<br/>الكمية
+                                </th>
+                                <th>Unit Price<br/>سعر الوحدة
+                                </th>
+                                <th name="th_price_unit" t-if="display_discount"
+                                    class="text-end">
+                                    Disc.%
+                                    <br/>
+                                    خصم %
+
+                                    <t t-set="colspan" t-value="colspan+1"/>
+                                </th>
+                                <th>Subtotal<br/>المجموع الفرعي
+                                </th>
+                                <th>Tax (%)<br/>نسبة الضريبة
+                                </th>
+                                <th>Total Amount<br/>المبلغ الإجمالي
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.invoice_line_ids" t-as="line">
+
+                                <tr>
+                                    <td>
+                                        <t t-esc="line.name"/>
+                                    </td>
+                                    <td class="text-end" t-if="display_batch">
+                                        <span t-field="line.batch_no"/>
+                                    </td>
+                                    <td class="text-end" t-if="display_po_number">
+                                        <span t-field="line.po_number"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.quantity"/> &#160;
+                                        <t t-esc="line.product_uom_id.name"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.price_unit"
+                                           t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                    </td>
+                                    <td t-if="display_discount"
+                                        class="text-end">
+                                        <span class="text-nowrap" t-field="line.discount"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.price_subtotal"
+                                           t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                    </td>
+                                    <td>Sales Tax<span t-esc="int(line.tax_ids[0].amount)"/>%
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.price_total"
+                                           t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <div class="invoice-meta row mt-4 mb-2" id="amount_informations">
+                        <div class="col-auto col-6 mw-100 mb-2">
+                            <p>
+                                <strong>Total amount in words:</strong>
+                                <span class="text-muted" t-field="o.amount_total_words"/>
+                                <span class="text-muted">
+                                    Saudi Riyal
+                                </span>
+                            </p>
+                            <p>
+                                <strong>المبلغ الإجمالي:</strong>
+                                <span class="text-muted" t-field="o.amount_in_words_ar"/>
+                                <span class="text-muted">الريال السعودي</span>
+                            </p>
+                            <p>
+                                <strong>TAX Amount in words:</strong>
+                                <br/>
+                                <span class="text-muted" t-esc="o.tax_amount_in_words"/>
+                                <span class="text-muted">
+                                    Saudi Riyal
+                                </span>
+                            </p>
+                            <p>
+                                <strong>مبلغ الضريبة بالكلمات:</strong>
+                                <span class="text-muted" style="display: block; direction: rtl;text-align: left;">
+                                    <t class="text-muted" t-esc="o.tax_amount_in_words_ar"/>
+                                </span>
+                                <span class="text-muted">الريال السعودي</span>
+                            </p>
+                            <p>
+                                <strong>Payment Reference:
+                                    <span class="fw-bold" t-field="o.payment_reference"/>
+                                    : رقم إشارة الدفعة
+                                </strong>
+                            </p>
+                            <p t-if="o.narration" name="comment">
+                                <div class="row">
+                                    <div class="col-6 text-start">
+                                        <span t-if="o.narration != o_sec.narration" t-out="o.narration"/>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <span dir="rtl" t-out="o_sec.narration"/>
+                                    </div>
+                                </div>
+                            </p>
+                            <p t-if="o.fiscal_position_id.note" name="note">
+                                <div class="row">
+                                    <div class="col-6 text-start">
+                                        <span t-if="o.fiscal_position_id.note != o_sec.fiscal_position_id.note"
+                                              t-out="o.fiscal_position_id.note"/>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <span dir="rtl" t-out="o_sec.fiscal_position_id.note"/>
+                                    </div>
+                                </div>
+                            </p>
+
+                            <div class="row" t-if="o.invoice_incoterm_id" name="incoterm">
+                                <div class="col-2 offset-6">
+                                    <strong>Incoterm:</strong>
+                                </div>
+                                <div class="col-2 text-nowrap">
+                                    <span t-out="o.invoice_incoterm_id.code"/>
+                                    -
+                                    <span t-out="o.invoice_incoterm_id.name"/>
+                                    -
+                                    <span t-if="o.incoterm_location" t-out="o.incoterm_location"/>
+                                </div>
+                                <div class="col-2 text-end">
+                                    <strong>:شرط تجاري</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--                        <div class="col-auto col-3 mw-100 mb-2">-->
+                        <!--                            -->
+                        <!--                        </div>-->
+                        <div class="col-auto col-6 mw-100 mb-2">
+
+                            <table class="table table-condensed" name="pdc_table" width="100%">
+                                <tr>
+                                    <t t-set="exchange_rate"
+                                       t-value="abs(o.amount_total_signed) / o.amount_total if o.amount_total else 0"/>
+                                    <td style="border:1px solid black" t-if="o.currency_id != o.company_id.currency_id">
+                                        <strong>سعر الصرف</strong>
+                                        \
+                                        <strong>Exchange Rate</strong>
+                                    </td>
+                                    <td style="border:1px solid black" t-if="o.currency_id != o.company_id.currency_id">
+                                        <span t-out="exchange_rate"
+                                              t-options="{&quot;widget&quot;: &quot;float&quot;, &quot;precision&quot;: 5}"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border:1px solid black">
+                                        <strong>الإجمالي لا يشمل ضريبة القيمة المضافة</strong>
+                                        <strong>TOTAL EXCLUDE VAT</strong>
+                                    </td>
+                                    <td style="border:1px solid black">
+                                        <span t-out="abs(o.amount_untaxed_signed)"
+                                              t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.company_currency_id}"/>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td style="border:1px solid black">
+                                        <strong>ضريبة القيمة المضافة</strong>
+                                        <strong>VAT</strong>
+                                    </td>
+                                    <td style="border:1px solid black">
+                                        <span t-out="abs(o.amount_tax_signed)"
+                                              t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.company_currency_id}"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border:1px solid black">
+                                        <strong>الإجمالي بعد ضريبة القيمة المضافة</strong>
+                                        <strong>TOTAL AFTER VAT</strong>
+                                    </td>
+                                    <td style="border:1px solid black">
+                                        <span t-out="abs(o.amount_total_signed)"
+                                              t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;:o.company_currency_id}"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!--                            <div name="exchange_rate" t-if="o.currency_id != o.company_id.currency_id"-->
+                            <!--                                 t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'}">-->
+                            <!--                                <strong>سعر الصرف</strong>-->
+                            <!--\                                <strong>Exchange Rate</strong>-->
+                            <!--                                <p class="m-0" t-out="exchange_rate"-->
+                            <!--                                   t-options="{&quot;widget&quot;: &quot;float&quot;, &quot;precision&quot;: 5}"/>-->
+                            <!--                            </div>-->
+                            <!--                            <div name="subtotal_company_currency"-->
+                            <!--                                 t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'}">-->
+                            <!--                                <strong>الإجمالي الفرعي</strong>-->
+                            <!--                                <strong>Subtotal</strong>-->
+                            <!--                                <p class="m-0" t-out="abs(o.amount_untaxed_signed)"-->
+                            <!--                                   t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.company_currency_id}"/>-->
+                            <!--                            </div>-->
+                            <!--                            <div name="vat_amount_company_currency"-->
+                            <!--                                 t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'}">-->
+                            <!--                                <strong>قيمة الضريبة</strong>-->
+                            <!--                                <strong>VAT Amount</strong>-->
+                            <!--                                <p class="m-0" t-out="abs(o.amount_tax_signed)"-->
+                            <!--                                   t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.company_currency_id}"/>-->
+                            <!--                            </div>-->
+                            <!--                            <div name="total_company_currency"-->
+                            <!--                                 t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'}">-->
+                            <!--                                <strong>المجموع</strong>-->
+                            <!--                                <strong>Total</strong>-->
+                            <!--                                class="m-0" t-out="abs(o.amount_total_signed)"-->
+                            <!--                                t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;:-->
+                            <!--                                o.company_currency_id}"/>-->
+                            <!--                            </div>-->
+                        </div>
+                    </div>
+
+                    <table class="signature-table avoid-page-break-inside">
+                        <thead>
+                            <tr>
+                                <th colspan="5">Please remit the Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>Bank Name:</strong>
+                                </td>
+                                <td colspan="4">
+                                    <span t-esc="o.partner_bank_id.bank_id.name"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>A/c No.:</strong>
+                                </td>
+                                <td colspan="4">
+                                    <span t-esc="o.partner_bank_id.acc_number"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>IBAN:</strong>
+                                </td>
+                                <td colspan="4">
+                                    <span t-esc="o.partner_bank_id.bank_id.bic"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2"></td>
+                                <td>Prepared By</td>
+                                <td>Approved By</td>
+                                <td>Received By</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2"></td>
+                                <td>____________</td>
+                                <td>____________</td>
+                                <td>____________</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="footer fst-italic text-muted" style="text-align:center;">
+                        <p>
+                            <a t-att-href="'mailto:%s' % o.company_id.email" class="text-muted"
+                               style="text-decoration:none; color: #454748;" t-out="o.company_id.email or ''">
+                                <t t-esc="o.company_id.email"/>
+                            </a>
+                            |
+                            <a href="www.itlcontracting.com" style=" text-decoration:none;color:black"
+                               class="text-muted">
+                                www.itlcontracting.com
+                            </a>
+                        </p>
+                    </div>
+                </t>
+                <!--                </t>-->
+            </xpath>
+        </template>
+    </data>
+</odoo>

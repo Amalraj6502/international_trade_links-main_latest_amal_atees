@@ -1,0 +1,75 @@
+<odoo>
+    <data>
+        <record id="view_import_file_form" model="ir.ui.view">
+            <field name="name">import.file.form</field>
+            <field name="model">import.file</field>
+            <field name="arch" type="xml">
+                <form string="Import File">
+                    <sheet>
+                        <!-- Step 1: Download the Sample File -->
+                        <group>
+                            <group>
+                                <field name="partner_id" required="1"/>
+                                <field name="is_need_invoice" widget="boolean_toggle"/>
+                            </group>
+                            <group>
+                                <field name="month"/>
+                                <field name="year"/>
+                            </group>
+                        </group>
+                        <div class="oe_title">
+                            <h2 class="o_form_label">Import Timesheet</h2>
+                        </div>
+                        <group>
+                            <group>
+                                <div class="alert alert-info">
+                                    <p class="mb-0">
+                                        <strong>Step 1:</strong>
+                                        Download the sample Excel file, fill in the required data, and then upload it.
+                                    </p>
+                                </div>
+                            </group>
+                            <group>
+                                <button name="action_download_xls" type="object" string="Download Sample File"
+                                        class="oe_button btn-secondary" icon="fa-download"/>
+                            </group>
+                        </group>
+
+                        <!-- Step 2: Upload the Filled File -->
+
+                        <group>
+                            <group>
+                                <div class="alert alert-warning">
+                                    <p class="mb-0">
+                                        <strong>Step 2:</strong>
+                                        Upload the completed Excel file.
+                                    </p>
+                                </div>
+                            </group>
+                            <group>
+                                <field name="xls_file" string="Upload Excel File"/>
+                                <field name="timesheet_id" invisible="1"/>
+
+                            </group>
+                        </group>
+                    </sheet>
+
+                    <!-- Actions -->
+                    <footer>
+                        <button string="Import File" name="import_order_lines" type="object" class="btn btn-primary"
+                                nolabel="1"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_import_file" model="ir.actions.act_window">
+            <field name="name">Import File</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">import.file</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,96 @@
+<odoo>
+    <data>
+        <record id="res_partner_trade_link_inherit" model="ir.ui.view">
+            <field name="name">res.partner.at.arabian</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="priority">5</field>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook/page[@name='internal_notes']" position="after">
+                    <page name="attachment" string="Attachments">
+                        <group>
+                            <field name="attachment">
+                                <tree editable="bottom">
+                                    <field name="document_name" string="Document Name" required="1"/>
+                                    <field name="doc_attachment_partner" widget="many2many_binary"
+                                           string="Attachments"/>
+                                    <field name="expiry" required="0"/>
+                                    <field name="override_doc" widget="boolean_toggle"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='street']" position="after">
+                    <field name="arabic_street" placeholder="Street in arabic"/>
+                </xpath>
+
+                <xpath expr="//field[@name='city']" position="after">
+                    <field name="arabic_city" placeholder="City in Arabic"/>
+                </xpath>
+
+                <!-- Insert after the state_id field -->
+                <xpath expr="//field[@name='state_id']" position="after">
+                    <field name="arabic_state" placeholder="State in Arabic"/>
+                </xpath>
+                <!-- Insert after the country_id field -->
+                <xpath expr="//field[@name='country_id']" position="after">
+                    <field name="arabic_country" placeholder="Country in Arabic"/>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="after">
+                    <group>
+                        <field name="name_in_arabic" placeholder="Name in Arabic"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="l10n_sa_edi.sa_partner_address_form" model="ir.ui.view">
+            <field name="name">sa.partner.form.address</field>
+            <field name="model">res.partner</field>
+            <field name="priority" eval="900"/>
+            <field name="arch" type="xml">
+                <form>
+                    <div class="o_address_format">
+                        <field name="parent_id" invisible="1"/>
+                        <field name="type" invisible="1"/>
+                        <field name="street" placeholder="Street" class="o_address_street"
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="arabic_street" class="o_address_street" readonly="type == 'contact' and parent_id"
+                               placeholder="Street in arabic"/>
+
+                        <field name="street2" placeholder="Neighborhood" class="o_address_street"
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="arabic_street2" class="o_address_street" readonly="type == 'contact' and parent_id"
+                               placeholder="Street2 in arabic"/>
+
+                        <field name="city" placeholder="City" class="o_address_city"
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="arabic_city" readonly="type == 'contact' and parent_id" class="o_address_city"
+                               placeholder="City in Arabic"/>
+
+                        <field name="state_id" class="o_address_state" placeholder="State..."
+                               options='{"no_open": True}'
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="arabic_state" readonly="type == 'contact' and parent_id" class="o_address_state"
+                               placeholder="State in Arabic"/>
+                        <field name="zip" placeholder="ZIP" class="o_address_zip"
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="country_id" placeholder="Country" class="o_address_country"
+                               options='{"no_open": True, "no_create": True}'
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="arabic_country" class="o_address_country"
+                               readonly="type == 'contact' and parent_id" placeholder="Country in Arabic"/>
+
+                        <field name="l10n_sa_edi_building_number" placeholder="Building Number"
+                               class="o_address_building_number" options='{"no_open": True, "no_create": True}'
+                               readonly="type == 'contact' and parent_id"/>
+                        <field name="l10n_sa_edi_plot_identification" placeholder="Plot Identification"
+                               class="o_address_plot_identification" options='{"no_open": True, "no_create": True}'
+                               readonly="type == 'contact' and parent_id"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

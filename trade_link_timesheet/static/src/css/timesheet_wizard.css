@@ -1,0 +1,3 @@
+.o_form_view .o_inner_group {
+    grid-template-columns: unset !important;
+}

@@ -1,0 +1,381 @@
+<odoo>
+    <data>
+
+
+
+
+        <template id="tax_invoice_template">
+
+            <t t-call="web.html_container">
+                <div class="page">
+                    <style>
+                        @page {
+                        size: A4;
+                        margin: 1cm;
+                        @top-center {
+                        content: element(header);
+                        }
+                        @bottom-center {
+                        content: element(footer);
+                        }
+                        }
+                        body {
+                        font-family: 'Arial Unicode MS', 'Traditional Arabic', 'DejaVu Sans', sans-serif;
+                        }
+                        .arabic-text {
+                        direction: rtl;
+                        unicode-bidi: embed;
+                        font-family: 'Traditional Arabic', 'Arial Unicode MS', sans-serif;
+                        }
+                    </style>
+                    <t t-foreach="docs" t-as="doc">
+                        <div>
+                            <!-- Header Section -->
+                            <div style="text-align: center; margin-bottom: 15px;">
+                                <h1 style="margin: 0; font-size: 22px; font-weight: bold;">International Trade Links
+                                    Contracting
+                                    Co
+                                </h1>
+                                <h2 class="arabic-text" style="margin: 0; font-size: 18px;font-weight: bold;">
+
+                                    شركة الترنشيونال تريد لينكس المقاولات
+                                </h2>
+                                <p style="margin: 3px 0; font-size: 13px;">Al Khobar - 31952</p>
+                                <p style="margin: 3px 0; font-size: 13px;">Kingdom of Saudi Arabia</p>
+                                <p style="margin: 3px 0; font-size: 13px;">C.R 2051244135</p>
+                            </div>
+
+                            <!-- Invoice Title -->
+                            <div style="text-align: center; margin: 15px 0; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 0;">
+                                <h2 style="margin: 0; font-size: 18px;">فاتورة
+                                    ضريبية
+                                </h2>
+                                <h3 style="margin: 3px 0 0; font-size: 16px;">Tax Invoice</h3>
+                            </div>
+
+                            <!-- Invoice Info -->
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                                <tr>
+                                    <td style="width: 50%; padding: 3px;">
+                                        <table style="width: 100%;">
+                                            <tr>
+                                                <td style="width: 40%; font-weight: bold;">Inv Date :</td>
+                                                <td>
+                                                    <span t-field="doc.invoice_date"
+                                                          t-options='{"widget": "date", "format": "dd-MM-yyyy"}'/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-weight: bold;">Date &amp; Time :</td>
+                                                <td>
+                                                    <span t-field="doc.create_date"
+                                                          t-options='{"widget": "datetime", "format": "yyyy-MM-dd &amp; HH:mm:ss"}'/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-weight: bold;">e-Invoice No. :</td>
+                                                <td>
+                                                    <span t-esc="doc.name.split('-')[0] + doc.create_date.strftime('%d%m%y%H%M%S') if doc.name and doc.create_date else ''"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td style="width: 50%; padding: 3px; text-align: right;">
+                                        <table style="width: 100%;">
+                                            <tr>
+                                                <td style="width: 40%; font-weight: bold;">التاريخ :</td>
+                                                <td>
+                                                    <span t-field="doc.invoice_date"
+                                                          t-options='{"widget": "date", "format": "dd-MM-yyyy"}'/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-weight: bold;">الوقت :</td>
+                                                <td>
+                                                    <span t-field="doc.create_date"
+                                                          t-options='{"widget": "datetime", "format": "HH:mm:ss"}'/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Invoice Numbers -->
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                                <tr>
+                                    <td style="width: 25%; font-weight: bold;">Invoice No :</td>
+                                    <td style="width: 25%;">
+                                        <span t-field="doc.name"/>
+                                    </td>
+                                    <td style="width: 25%; font-weight: bold;">Our VAT No :</td>
+                                    <td style="width: 25%;">
+                                        <span t-field="doc.company_id.vat"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold;" colspan="2">
+                                        رقم
+                                        الفاتورة :
+                                    </td>
+                                    <td style="font-weight: bold;" colspan="2">
+                                        الرقم الضريبي :
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Buyer Information -->
+                            <div style="margin-bottom: 15px;">
+                                <h4 style="margin: 0 0 5px; font-size: 14px; font-weight: bold;">Buyer</h4>
+                                <p style="margin: 2px 0; font-weight: bold;">
+                                    <span t-field="doc.partner_id.name"/>
+                                </p>
+
+                                <!-- English Buyer Info -->
+                                <table style="width: 100%;">
+                                    <tr>
+                                        <td style="width: 15%; font-weight: bold;">Vat No :</td>
+                                        <td style="width: 35%;">
+                                            <span t-field="doc.partner_id.vat"/>
+                                        </td>
+                                        <td style="width: 15%; font-weight: bold;">Address :</td>
+                                        <td style="width: 35%;">
+                                            <span t-field="doc.partner_id.street"/>,
+                                            <span t-field="doc.partner_id.city"/>,
+                                            K.S.A - 31952
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: bold;">Tel :</td>
+                                        <td>
+                                            <span t-field="doc.partner_id.phone"/>
+                                        </td>
+                                        <td style="font-weight: bold;">Fax :</td>
+                                        <td>
+                                            <span t-field="doc.partner_id.mobile"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: bold;">C.R :</td>
+                                        <td>2051032181</td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </table>
+
+                                <!-- Arabic Buyer Info -->
+                                <div style="direction: rtl; unicode-bidi: bidi-override; margin-top: 10px;">
+                                    <h4 style="margin: 5px 0; font-size: 14px; font-weight: bold;">المشتري :</h4>
+                                    <p style="margin: 2px 0; font-weight: bold;" t-field="doc.partner_id.name"/>
+
+                                    <table style="width: 100%;">
+                                        <tr>
+                                            <td style="width: 20%; font-weight: bold;">رقم ضريبة القيمة المضافة:</td>
+                                            <td style="width: 30%;" t-esc="doc.partner_id.vat"/>
+                                            <td style="width: 20%; font-weight: bold;">العنوان :</td>
+                                            <td style="width: 30%;">
+                                                <span t-esc="doc.partner_id.city"/>,
+                                                المملكة العربية السعودية
+                                                31952
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-weight: bold;">هاتف :</td>
+                                            <td t-esc="doc.partner_id.phone"/>
+                                            <td style="font-weight: bold;">فاكس :</td>
+                                            <td t-esc="doc.partner_id.mobile"/>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-weight: bold;">س.ت. :</td>
+                                            <td>2051032181</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Invoice Line Items -->
+                            <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; margin-bottom: 15px;">
+                                <thead>
+                                    <tr style="background-color: #f2f2f2;">
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            Sr No.
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            ا ل.الر
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: left; font-weight: bold;">
+                                            Particulars
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: left; font-weight: bold;">
+                                            لتفاص
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            Hour
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            ساعة
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            Rate/Hour
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            معدل ساعة
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            Total
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            عجم
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="j" t-value="1"/>
+                                    <t t-foreach="doc.invoice_line_ids" t-as="line">
+                                        <tr>
+                                            <td align="center"
+                                                style="padding-right:5px;vertical-align: middle;font-size: 10pt;border-left:1px solid #484848;border-right:1px solid #484848;"
+                                                height="40px;">
+                                                <span t-esc="j"/>
+                                                <t t-set="j" t-value="j+1"/>
+                                            </td>
+                                            <!--                                        <td style="border: 1px solid #000; padding: 5px; text-align: center;">-->
+                                            <!--                                            <span t-esc="index + 1"/>-->
+                                            <!--                                        </td>-->
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: left;">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: right;">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: center;">
+                                                <span t-field="line.quantity"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: center;">
+                                                <span t-field="line.quantity"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: center;">
+                                                <span t-field="line.price_unit"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: center;">
+                                                <span t-field="line.price_unit"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: center;">
+                                                <span t-field="line.price_subtotal"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px; text-align: center;">
+                                                <span t-field="line.price_subtotal"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4"
+                                            style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                            TOTAL HOURS
+                                        </td>
+                                        <td colspan="2"
+                                            style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            <span t-esc="sum(line.quantity for line in doc.invoice_line_ids)"/>
+                                        </td>
+                                        <td colspan="2"
+                                            style="border: 1px solid #000; padding: 5px; text-align: right; font-weight: bold;">
+                                            الساعات الإجمالي
+                                        </td>
+                                        <td colspan="2"
+                                            style="border: 1px solid #000; padding: 5px; text-align: center; font-weight: bold;">
+                                            <span t-esc="sum(line.quantity for line in doc.invoice_line_ids)"/>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+                            <!-- Totals Section -->
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                                <tr>
+                                    <td style="width: 40%; padding: 5px; font-weight: bold;">Total Invoice Value
+                                        Excluding
+                                        VAT
+                                    </td>
+                                    <td style="width: 10%; padding: 5px; text-align: right; font-weight: bold;">
+                                        الإجمالي دون ضريبة القيمة المضافة
+                                    </td>
+                                    <td style="width: 20%; padding: 5px; text-align: right;">
+                                        <span t-field="doc.amount_untaxed"/>
+                                    </td>
+                                    <td style="width: 30%; padding: 5px;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px; font-weight: bold;">Vat</td>
+                                    <td style="padding: 5px; text-align: right; font-weight: bold;">
+                                        ضريبة القيمة المضافة
+                                    </td>
+                                    <td style="padding: 5px; text-align: right;">
+                                        <span t-field="doc.amount_tax"/>
+                                    </td>
+                                    <td style="padding: 5px;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px; font-weight: bold;">Total Invoice Value</td>
+                                    <td style="padding: 5px; text-align: right; font-weight: bold;">
+                                        إجمالي قيمة الفاتورة
+                                    </td>
+                                    <td style="padding: 5px; text-align: right; font-weight: bold;">
+                                        <span t-field="doc.amount_total"/>
+                                    </td>
+                                    <td style="padding: 5px;"></td>
+                                </tr>
+                            </table>
+
+                            <!-- Amount in Words -->
+                            <div style="margin-bottom: 15px;">
+                                <p style="margin: 5px 0; font-weight: bold;">
+                                    <span t-esc="doc.currency_id.amount_to_text(doc.amount_total)"/>
+                                </p>
+                                <p style="margin: 5px 0; font-weight: bold;">
+                                    <span t-esc="doc.currency_id.amount_to_text(doc.amount_total)"/>
+                                </p>
+                            </div>
+
+                            <!-- Payment Information -->
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                                <tr>
+                                    <td style="width: 25%; padding: 5px; font-weight: bold;">Please remit the Payment
+                                    </td>
+                                    <td style="width: 25%; padding: 5px; font-weight: bold;">Prepared By</td>
+                                    <td style="width: 25%; padding: 5px; font-weight: bold;">Approved By</td>
+                                    <td style="width: 25%; padding: 5px; font-weight: bold;">Received By</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px;">
+                                        <p style="margin: 3px 0;">Bank Name : Banque Saudi Fransi</p>
+                                        <p style="margin: 3px 0;">A/c No. : R0108100133</p>
+                                        <p style="margin: 3px 0;">IBAN : SA82550000000108100133</p>
+                                        <p style="margin: 3px 0;">Branch &amp; SWIFT Code: Khobar &amp; BSFRSARI</p>
+                                    </td>
+                                    <td style="padding: 5px;"></td>
+                                    <td style="padding: 5px;"></td>
+                                    <td style="padding: 5px;"></td>
+                                </tr>
+                            </table>
+
+                            <!-- Footer -->
+                            <div style="text-align: center; margin-top: 20px; border-top: 1px solid #000; padding-top: 10px;">
+                                <p style="margin: 5px 0; font-weight: bold;">Authorized Signatory /
+                                    <span style="direction: rtl; unicode-bidi: bidi-override;">المفوض بالتوقيع</span>
+                                </p>
+                                <p style="margin: 5px 0; font-size: 12px;">This is a computer generated invoice and does
+                                    not
+                                    require a signature
+                                </p>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>
