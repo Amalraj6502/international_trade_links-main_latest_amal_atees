@@ -1,0 +1,118 @@
+<odoo>
+    <data>
+        <template id="report_timesheet_template">
+            <t t-call="web.html_container">
+                <t t-set="company_logo" t-value="user.company_id.logo"/>
+                <div class="page">
+                    <div style="border-bottom: 2px solid black; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: center; align-items: center;">
+                            <img t-if="company_logo" t-att-src="'data:image/png;base64,%s' % company_logo.decode()"
+                                 style="max-height: 80px; margin-right: 40px;"/>
+                            <div style="text-align: center;">
+                                <h2 style="margin: 0; font-size: 20px;">INTERNATIONAL TRADE LINKS CONTRACTING CO.</h2>
+                                <h3 style="margin: 5px 0; font-size: 16px;">TIMESHEET FOR THE MONTH OF
+                                    <t t-esc="month"/>
+                                    <t t-esc="year"/>
+                                </h3>
+                                <p style="font-size: 12px;">Supplier: <strong><t t-esc="supplier_id"/> </strong> | Date:
+                                    <t t-esc="date_from"/>
+                                    to
+                                    <t t-esc="date_to"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px;margin-top:32px;">
+                        <thead>
+                            <tr style="background-color: #004080; color: white; text-align: center;">
+                                <th style="border: 1px solid black; padding: 4px;">SL No</th>
+                                <th style="border: 1px solid black; padding: 4px;">EMP CODE</th>
+                                <th style="border: 1px solid black; padding: 4px;">NAME</th>
+                                <th style="border: 1px solid black; padding: 4px;">CATEGORY</th>
+                                <t t-foreach="days_in_month" t-as="day">
+                                    <th style="border: 1px solid black; padding: 4px; width: 18px;">
+                                        <t t-esc="day"/>
+                                    </th>
+                                </t>
+                                <th style="border: 1px solid black; padding: 4px;">TOTAL HOURS</th>
+                                <th style="border: 1px solid black; padding: 4px;">RATE/HR</th>
+                                <th style="border: 1px solid black; padding: 4px;">TOTAL COST</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="index" t-value="1"/>
+                            <t t-foreach="partners.values()" t-as="partner">
+                                <tr style="text-align: center;">
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="index"/>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="partner.get('code')"/>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="partner.get('name')"/>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="partner.get('category')"/>
+                                    </td>
+                                    <t t-foreach="days_in_month" t-as="day">
+                                        <td style="border: 1px solid black; padding: 3px;">
+                                            <t t-esc="partner['days'].get(day, '-')"/>
+                                        </td>
+                                    </t>
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="partner.get('total_hours')"/>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="partner.get('rate')"/>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 3px;">
+                                        <t t-esc="partner.get('cost')"/>
+                                    </td>
+                                </tr>
+                                <t t-set="index" t-value="index + 1"/>
+                            </t>
+                            <!-- Grand Totals -->
+                            <tr style="background-color: #f0f0f0; font-weight: bold; text-align: center;">
+                                <td t-att-colspan="4 + len(days_in_month)" style="border: 1px solid black;">
+                                    TOTAL
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="total_hours"/>
+                                </td>
+                                <td style="border: 1px solid black;"></td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="total_cost"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm border-top mx-auto"
+                           style="width: 100%; table-layout: fixed;margin-top:32px;">
+                        <tr>
+                            <!-- Prepared By - Left -->
+                            <td style="width: 33.33%; padding: 15px; vertical-align: top; text-align: center;">
+                                <div style="font-size: 1.05rem;">Prepared By</div>
+                                <div style="height: 60px; border-bottom: 1px solid black; margin-top: 15px;"></div>
+                            </td>
+
+                            <!-- Receiver's Signature - Center -->
+                            <td style="width: 33.33%; padding: 15px; vertical-align: top; text-align: center;">
+                                <div style="font-size: 1.05rem;">Receiver's Signature</div>
+                                <div style="height: 60px; border-bottom: 1px solid black; margin-top: 15px;"></div>
+                            </td>
+
+                            <!-- Authorised Signatory - Right -->
+                            <td style="width: 33.33%; padding: 15px; vertical-align: top; text-align: center;">
+                                <div style="font-size: 1.05rem;">Authorised Signatory</div>
+                                <div style="height: 60px; border-bottom: 1px solid black; margin-top: 15px;"></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
+            </t>
+        </template>
+
+    </data>
+</odoo>

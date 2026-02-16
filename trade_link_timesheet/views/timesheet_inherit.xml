@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_account_analytic_line_with_onboarding" model="ir.ui.view">
+        <field name="name">account.analytic.line.tree.inherit</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="js_class">timesheet_upload</attribute>
+            </xpath>
+            <xpath expr="//field[@name='project_id']" position="attributes">
+                <attribute name="required">0</attribute>
+                <attribute name="invisible">1</attribute>
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='task_id']" position="attributes">
+                <attribute name="required">0</attribute>
+                <attribute name="invisible">1</attribute>
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <!--            <xpath expr="//field[@name='so_line']" position="attributes">-->
+            <!--                <attribute name="required">0</attribute>-->
+            <!--                <attribute name="invisible">1</attribute>-->
+            <!--                <attribute name="column_invisible">1</attribute>-->
+            <!--            </xpath>-->
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="partner_id" optional="show"/>
+                <field name="client_id" readonly="1" force_save="1" optional="show"/>
+                <field name="supplier_id" readonly="1" force_save="1" optional="show"/>
+                <field name="barcode"/>
+                <field name="employee_id" optional="hide"/>
+                <field name="department_id" string="Category"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="rate"/>
+                <field name="is_timesheet" column_invisible="1" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='unit_amount']" position="after">
+                <field name="amount" readonly="1" force_save="1"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="string">Worker</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_analytic_sale_line_with_onboarding" model="ir.ui.view">
+        <field name="name">account.analytic.line.sale.tree.inherit</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="sale_timesheet.hr_timesheet_line_tree_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='so_line']" position="attributes">
+                <attribute name="required">0</attribute>
+                <attribute name="invisible">1</attribute>
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_timesheet_custom_view_search" model="ir.ui.view">
+        <field name="name">hr.timesheet.custom.search</field>
+        <field name="model">account.analytic.line</field>
+        <field name="arch" type="xml">
+            <search string="HR Analytic Line">
+                <field name="barcode"/>
+                <field name="employee_id"/>
+                <field name="name"/>
+                <separator/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <separator/>
+                <group expand="1" string="Group By">
+                    <filter string="Employee" name="employee_id" context="{'group_by':'employee_id'}"/>
+                    <filter string="Client" name="client_id" context="{'group_by':'client_id'}"/>
+                    <filter string="Supplier" name="supplier_id" context="{'group_by':'supplier_id'}"/>
+                    <filter string="Category" name="department_id" context="{'group_by':'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_timesheet_line_my_timesheet_search" model="ir.ui.view">
+        <field name="name">view.search.my.timesheet.menu</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='groupby']" position="inside">
+                <filter string="Client" name="groupby_partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                <filter string="Supplier" name="groupby_supplier" domain="[]" context="{'group_by': 'supplier_id'}"/>
+                <filter string="Badge ID" name="groupby_barcode" domain="[]" context="{'group_by': 'barcode'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_timesheet.act_hr_timesheet_line" model="ir.actions.act_window">
+        <field name="name">My Timesheets</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">tree,form,kanban,pivot,graph</field>
+        <field name="domain">[('user_id', '=', uid),('is_timesheet','=',True)]</field>
+        <field name="context">{
+            "is_timesheet": 1,
+            "default_is_timesheet": 1,
+            }
+        </field>
+        <field name="search_view_id" ref="hr_timesheet.hr_timesheet_line_my_timesheet_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No activities found. Let's start a new one!
+            </p>
+            <p>
+                Track your working hours by projects every day and invoice this time to your customers.
+            </p>
+        </field>
+    </record>
+
+</odoo>

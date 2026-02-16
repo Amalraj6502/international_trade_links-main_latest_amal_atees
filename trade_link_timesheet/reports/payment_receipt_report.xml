@@ -1,0 +1,31 @@
+<odoo>
+    <data>
+        <template id="report_payment_receipt__report_inherit" inherit_id="account.report_payment_receipt_document">
+            <xpath expr="//table[@name='invoices']" position="after">
+                <div class="clearfix pb-3">
+                    <div class="row justify-content-center">
+                        <div class="col-12">
+                            <table class="table table-sm border-top mx-auto"
+                                   style="width: 90%; page-break-inside: avoid;">
+                                <tr>
+                                    <td class="text-center" style="padding: 15px; vertical-align: top;">
+                                        <div style="font-size: 1.05rem;">Prepared By</div>
+                                        <div style="height: 60px; border-bottom: 1px solid black; margin-top: 15px;"></div>
+                                    </td>
+                                    <td class="text-center" style=" padding: 15px; vertical-align: top;">
+                                        <div style="font-size: 1.05rem;">Receiver's Signature</div>
+                                        <div style="height: 60px; border-bottom: 1px solid black; margin-top: 15px;"></div>
+                                    </td>
+                                    <td class="text-center" style=" padding: 15px; vertical-align: top;">
+                                        <div style="font-size: 1.05rem;">Authorised Signatory</div>
+                                        <div style="height: 60px; border-bottom: 1px solid black; margin-top: 15px;"></div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

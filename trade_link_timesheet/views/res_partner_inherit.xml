@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_res_partner_timesheet_inherit" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='misc']" position="after">
+                <group name="other_custom_info" string="Other Info">
+                    <field name="per_hr_cost"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="date_of_joining"/>
+                <field name="badge_id" required="is_worker"/>
+                <field name="is_worker" invisible="1"/>
+            </xpath>
+
+        </field>
+    </record>
+    <record id="res_partner_worker_form_action" model="ir.actions.act_window">
+            <field name="name">Workers</field>
+            <field name="res_model">res.partner</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="context">{'default_is_worker': True}</field>
+            <field name="domain">[('is_worker','=',True)]</field>
+        </record>
+
+        <menuitem id="menu_worker_partner_form" name="Workers" sequence="2"
+                  action="res_partner_worker_form_action" parent="contacts.menu_contacts"
+        />
+
+</odoo>

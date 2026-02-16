@@ -1,0 +1,19 @@
+<odoo>
+    <data>
+        <record id="approve_hr_payroll" model="mail.activity.type">
+            <field name="name">Payroll Approval Pending for HR</field>
+            <field name="icon">fa-line-chart</field>
+            <field name="res_model">hr.payslip.run</field>
+        </record>
+        <record id="approve_finance_payroll" model="mail.activity.type">
+            <field name="name">Payroll Approval Pending for Finance</field>
+            <field name="icon">fa-line-chart</field>
+            <field name="res_model">hr.payslip.run</field>
+        </record>
+        <record id="approve_md_payroll" model="mail.activity.type">
+            <field name="name">Payroll Approval Pending for MD</field>
+            <field name="icon">fa-line-chart</field>
+            <field name="res_model">hr.payslip.run</field>
+        </record>
+    </data>
+</odoo>

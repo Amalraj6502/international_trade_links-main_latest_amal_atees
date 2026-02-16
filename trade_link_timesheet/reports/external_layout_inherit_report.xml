@@ -1,0 +1,54 @@
+<odoo>
+    <data>
+        <template id="external_layout_standard_inherit" inherit_id="web.external_layout_standard">
+            <xpath expr='//div[@t-attf-class="header o_company_#{company.id}_layout"]' position="replace">
+                <div class="header" style="margin-bottom: 15px; width: 100%; text-align: center;">
+                    <table style="width: 100%; margin: 0 auto; border-collapse: collapse;"
+                           class="table table-sm o_main_table table-borderless">
+                        <tr>
+                            <td style="width: 20%; vertical-align: middle; text-align: right; padding-right: 20px;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                     style="height: 120px; width: auto; display: block; margin-left: auto;" alt="Logo"/>
+                            </td>
+                            <td style="vertical-align: middle; text-align: center;">
+                                <h1 style="margin: 0; font-size: 22px; font-weight: bold; text-align: center; color: red;">
+                                    <t t-esc="company.name"/>
+                                </h1>
+                                <h2 class="arabic-text"
+                                    style="margin: 0; font-size: 18px; font-weight: bold; text-align: center;color: red;">
+                                    <t t-if="company.partner_id.name_in_arabic">
+                                        <t t-esc="company.partner_id.name_in_arabic"/>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-esc="company.partner_id.name_in_arabic"/>
+                                    </t>
+                                </h2>
+                                <p style="margin: 3px 0; font-size: 13px; text-align: center;">
+                                    <t t-esc="company.street"/>
+
+                                    <t t-esc="company.street2"/>
+
+                                </p>
+
+                                <p style="margin: 3px 0; font-size: 13px; text-align: center;">
+                                    <t t-esc="company.city"/>
+
+                                    <t t-esc="company.state_id.name"/>
+
+                                    <t t-esc="company.country_id.name"/>
+
+                                </p>
+                                <p style="margin: 3px 0; font-size: 13px; text-align: center;">Tax :
+                                    <t t-esc="company.vat"/>
+                                </p>
+                                <p style="margin: 3px 0; font-size: 13px; text-align: center;">CR NO :
+                                    <t t-esc="company.company_registry"/>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

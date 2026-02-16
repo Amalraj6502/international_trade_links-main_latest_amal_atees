@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- payslip -->
+    <record id="hr_payslip_view_tree" model="ir.ui.view">
+        <field name="name">hr.payslip.view.tree</field>
+        <field name="model">hr.payslip</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state in ('confirm','hr_check','accont_check')"
+                  decoration-muted="state == 'cancel'" string="Payslips">
+                <field name="number"/>
+                <field name="employee_id"/>
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state"/>
+                <field name="basic_wage"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       options="{'no_create': True}"/>
+                <field name="payslip_run_id" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Payslip kanban view -->
+    <record id="hr_payslip_view_kanban" model="ir.ui.view">
+        <field name="name">hr.payslip.view.kanban</field>
+        <field name="model">hr.payslip</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_content oe_kanban_global_click">
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>
+                                        <field name="employee_id"/>
+                                    </strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="float-right badge badge-secondary">
+                                        <field name="state"/>
+                                    </span>
+                                </div>
+                                <div class="col-12">
+                                    <span>
+                                        <field name="date_from"/>
+                                        -
+                                        <field name="date_to"/>
+                                    </span>
+                                </div>
+                                <div class="col-12">
+                                    <span>
+                                        <field name="name"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="hr_payslip_search" model="ir.ui.view">
+        <field name="name">hr.payslip.select</field>
+        <field name="model">hr.payslip</field>
+        <field name="arch" type="xml">
+            <search string="Search Payslips">
+                <field name="name" string="Payslips"
+                       filter_domain="['|',('name','ilike',self),('number','ilike',self)]"/>
+                <field name="date_from"/>
+                <filter string="Draft" name="draft"
+                        domain="[('state','=','draft')]" help="Draft Slip"/>
+                <filter string="Done" name="done"
+                        domain="[('state','=','done')]" help="Done Slip"/>
+                <field name="employee_id"/>
+                <field name="payslip_run_id"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employees" name="employee_id"
+                            context="{'group_by':'employee_id'}"/>
+                    <filter string="PaySlip Batch" name="payslip_run_id"
+                            context="{'group_by':'payslip_run_id'}"/>
+                    <filter string="Companies" name="company_id"
+                            groups="base.group_multi_company"
+                            context="{'group_by':'company_id'}"/>
+                    <filter string="States" name="state"
+                            context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+<!--    <record id="view_hr_payslip_form" model="ir.ui.view">-->
+<!--        <field name="name">hr.payslip.form</field>-->
+<!--        <field name="model">hr.payslip</field>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <form string="Payslip">-->
+<!--            <header>-->
+<!--                <button string="Confirm" name="action_payslip_done" type="object" invisible="state != 'verify'" class="oe_highlight" context="{'payslip_generate_pdf': True}"/>-->
+<!--                <button string="Mark as paid" name="action_payslip_paid" type="object" invisible="state != 'done'" class="oe_highlight"/>-->
+<!--                <button string="Refund" name="refund_sheet" type='object' invisible="has_refund_slip or credit_note or state not in ('done', 'paid')"/>-->
+<!--                <button string="Refund" name="refund_sheet" type='object' invisible="not has_refund_slip or credit_note or state not in ('done', 'paid')"-->
+<!--                    confirm="Another refund payslip with the same amount has been found. Do you want to create a new one?"/>-->
+<!--                <button string="Set to Draft" name="action_payslip_draft" type="object" invisible="state != 'cancel'"/>-->
+<!--&lt;!&ndash;                <button string="Compute Sheet" name="compute_sheet" type="object" invisible="state != 'draft' or credit_note" class="oe_highlight" help="Recompute the payslip lines only, not the worked days / input lines"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                <button string="Compute Sheet" name="compute_sheet" type="object" invisible="state != 'verify' or credit_note" help="Recompute the payslip lines only, not the worked days / input lines"/>&ndash;&gt;-->
+<!--                <button string="Cancel" name="action_payslip_cancel" type="object" invisible="state not in ('draft', 'done', 'verify')"/>-->
+<!--                <button string="Print" name="action_print_payslip" type="object"/>-->
+<!--                <button string="Export Payslip" name="action_export_payslip" type="object" invisible="not is_superuser"/>-->
+<!--                <field name="state" widget="statusbar" statusbar_visible="draft,done,paid"/>-->
+<!--            </header>-->
+<!--            <sheet>-->
+<!--                <div class="oe_button_box" name="button_box">-->
+<!--&lt;!&ndash;                    <button type="object" class="oe_stat_button" id="open_work_entries"&ndash;&gt;-->
+<!--&lt;!&ndash;                        icon="fa-calendar" name="action_open_work_entries">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <div class="o_stat_info">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <span class="o_stat_text">&ndash;&gt;-->
+<!--&lt;!&ndash;                            Work Entries&ndash;&gt;-->
+<!--&lt;!&ndash;                            </span>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </div>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </button>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <button type="object" class="oe_stat_button" name="action_open_salary_attachments" id="open_salary_attachments"&ndash;&gt;-->
+<!--&lt;!&ndash;                        icon="fa-files-o" invisible="salary_attachment_count == 0">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <field name="salary_attachment_count" widget="statinfo" string="Salary Attachments"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </button>&ndash;&gt;-->
+<!--                </div>-->
+<!--                <div class="row justify-content-between position-relative w-100 m-0">-->
+<!--                    <div class="oe_title mw-75 ps-0 pe-2" name="title">-->
+<!--                        <h1 class="d-flex flex-row align-items-center">-->
+<!--                            <field name="employee_id" placeholder="Employee" readonly="state not in ['draft', 'verify']"/>-->
+<!--                        </h1>-->
+<!--                        <h2 invisible="state == 'draft'"><field name="number" readonly="state not in ['draft', 'verify']"/></h2>-->
+<!--                    </div>-->
+<!--                    <div class="o_employee_avatar mw-25 m-0 p-0">-->
+<!--                        <field name="image_1920" widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'/>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--&lt;!&ndash;                <div class="alert alert-warning" role="alert" invisible="not warning_message">&ndash;&gt;-->
+<!--&lt;!&ndash;                    <field name="warning_message" style="white-space: pre-wrap;"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                </div>&ndash;&gt;-->
+<!--                <group col="4">-->
+<!--                    <label for="date_from" string="Period"/>-->
+<!--                    <div>-->
+<!--                        <field name="date_from" class="oe_inline" readonly="state in ['cancel', 'done', 'paid']"/> - <field name="date_to" class="oe_inline" readonly="state in ['cancel', 'done', 'paid']"/>-->
+<!--                    </div>-->
+<!--                    <field name="company_id" invisible="1"/>-->
+<!--                    <field name="contract_id" context="{'default_employee_id': employee_id}" required="1" readonly="state in ['cancel', 'done', 'paid']"/>-->
+<!--                    <field name="country_id" invisible="1"/>-->
+<!--                    <field name="country_code" invisible="1"/>-->
+<!--                    <field name="payslip_run_id" string="Batch" readonly="state not in ['draft', 'verify']"/>-->
+<!--                    <field name="struct_id" required="1" readonly="state in ['cancel', 'done', 'paid']"/>-->
+<!--&lt;!&ndash;                    <field name="salary_attachment_ids" invisible="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <field name="wage_type" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <field name="sum_worked_hours" invisible="1"/>&ndash;&gt;-->
+<!--                    <field name="credit_note" invisible="1" readonly="state not in ['draft', 'verify']"/>-->
+<!--                    <field name="is_superuser" invisible="1"/>-->
+<!--&lt;!&ndash;                    <field name="has_refund_slip" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <field name="use_worked_day_lines" invisible="1"/>&ndash;&gt;-->
+<!--                </group>-->
+<!--&lt;!&ndash;                <notebook>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <page string="Worked Days &amp; Inputs" name="worked_days_input" class="o_hr_payroll_worked_days_input">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <separator string="Worked Days" invisible="not use_worked_day_lines"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <field name="worked_days_line_ids" readonly="state in ['cancel', 'done', 'paid']" invisible=" not use_worked_day_lines">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <tree string="Worked Days" editable="bottom" create="0" delete="0">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="work_entry_type_id" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="name"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="number_of_days" sum="Total Working Days" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="number_of_hours"  widget="float_time" sum="Total Working Hours" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="amount" readonly="1" sum="Total Amount" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="is_paid" readonly="1" column_invisible="True" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="sequence" readonly="1" column_invisible="True" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="currency_id" column_invisible="True"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </tree>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <form string="Worked Day">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <group col="4">&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="work_entry_type_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="name"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="sequence"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="number_of_days"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="number_of_hours" widget="float_time"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="amount"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="is_paid"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="contract_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="currency_id" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                </group>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </form>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </field>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <separator string="Other Inputs"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <div class="alert alert-warning" role="alert" invisible="not negative_net_to_report_display">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <field name="negative_net_to_report_message"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <button name="action_report_negative_amount" class="oe_link" type="object" string=" -> Report"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </div>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <field name="input_line_ids" colspan="4" nolabel="1" readonly="state in ['cancel', 'done', 'paid']">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <tree string="Input Data" editable="bottom">&ndash;&gt;-->
+<!--&lt;!&ndash;                                &lt;!&ndash;&ndash;&gt;-->
+<!--&lt;!&ndash;                                    Required 0 to force client to send on change request even when not defined&ndash;&gt;-->
+<!--&lt;!&ndash;                                    Salary Attachments would otherwise not properly be computed and payslip_id is&ndash;&gt;-->
+<!--&lt;!&ndash;                                    required for _allowed_input_type_ids to work..&ndash;&gt;-->
+<!--&lt;!&ndash;                                &ndash;&gt;&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="payslip_id" required="0" column_invisible="True"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="_allowed_input_type_ids" column_invisible="True"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="input_type_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="name"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="amount"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="contract_id" column_invisible="True"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="sequence" column_invisible="True"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </tree>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <form string="Payslip Line">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <group col="4">&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="payslip_id" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="_allowed_input_type_ids" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="input_type_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="name"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="sequence"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="amount"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="contract_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                </group>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </form>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </field>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </page>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <page string="Salary Computation" name="salary_computation" class="o_hr_payroll_salary_computation">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <field name="line_ids" colspan="4" nolabel="1" readonly="state not in ['draft', 'verify']">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <tree string="Salary Structure" editable="bottom" decoration-info="total == 0" create="0" delete="0">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="name"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="code" readonly="1" force_save="1" optional="hide"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="category_id" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="sequence" readonly="1" column_invisible="True" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="quantity" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="rate" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="salary_rule_id" groups="base.group_no_one" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="amount" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="total" readonly="1" force_save="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="currency_id" column_invisible="True"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </tree>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <form string="Payslip Line">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <group col="4">&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="name"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="code"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="category_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="sequence"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="quantity"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="rate"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="amount"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="total"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="salary_rule_id"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                    <field name="currency_id" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                </group>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </form>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </field>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </page>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <page string="Other Info" name="account_info">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <group>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <group>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="name" readonly="state in ['cancel', 'done', 'paid']"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="contract_domain_ids" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </group>&ndash;&gt;-->
+<!--&lt;!&ndash;                            <group name="accounting">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="has_negative_net_to_report"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="negative_net_to_report_display" invisible="1"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="paid_date"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                                <field name="paid" invisible="1" readonly="state not in ['draft', 'verify']"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                            </group>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </group>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <div colspan="4">&ndash;&gt;-->
+<!--&lt;!&ndash;                            <field name="note" placeholder="Add an internal note..." readonly="state not in ['draft', 'verify']"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                        </div>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </page>&ndash;&gt;-->
+<!--&lt;!&ndash;                </notebook>&ndash;&gt;-->
+<!--                </sheet>-->
+<!--&lt;!&ndash;                <div class="o_attachment_preview" groups="hr_payroll.group_payslip_display"/>&ndash;&gt;-->
+<!--                <div class="oe_chatter">-->
+<!--                    <field name="message_follower_ids"/>-->
+<!--&lt;!&ndash;                    <field name="activity_ids"/>&ndash;&gt;-->
+<!--                    <field name="message_ids"/>-->
+<!--                </div>-->
+<!--            </form>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <record id="hr_payslip_action" model="ir.actions.act_window">
+        <field name="name">Employee Payslips</field>
+        <field name="res_model">hr.payslip</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="hr_payslip_search"/>
+    </record>
+    <menuitem action="hr_payslip_action"
+              id="menu_department_tree"
+              parent="menu_hr_payroll_community_root"
+              groups="hr_payroll_community.group_hr_payroll_community_user"/>
+    <record id="action_hr_payslip" model="ir.actions.act_window">
+        <field name="res_model">hr.payslip</field>
+        <field name="name">Payslips</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="context">{'search_default_employee_id': [active_id],
+            'default_employee_id': active_id}
+        </field>
+    </record>
+</odoo>
